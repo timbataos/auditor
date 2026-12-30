@@ -1,0 +1,2 @@
+# Optional: speech-to-text on this computer. Models are downloaded only when you ask.
+faster-whisper>=1.0

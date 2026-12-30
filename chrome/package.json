@@ -1,0 +1,14 @@
+{
+  "name": "auditor-chrome",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "description": "Auditor QA recorder as a Chrome extension (Manifest V3). No runtime dependencies.",
+  "scripts": {
+    "icons": "node scripts/make-icons.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test 'tests/unit/*.test.mjs'",
+    "smoke:tx": "node tests/smoke/transcribe-smoke.mjs",
+    "smoke": "node tests/smoke/smoke.mjs"
+  }
+}

@@ -1,0 +1,7 @@
+# Runtime dependencies (pip only; no system packages needed on Windows)
+PySide6-Essentials>=6.6
+# Qt Multimedia, used for the microphone
+PySide6-Addons>=6.6
+numpy>=1.26
+# Ships an FFmpeg binary; no system FFmpeg needed
+imageio-ffmpeg>=0.5

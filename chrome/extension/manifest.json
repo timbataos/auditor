@@ -1,0 +1,77 @@
+{
+  "manifest_version": 3,
+  "name": "Auditor by CtrlRock",
+  "short_name": "Auditor",
+  "version": "1.6.0",
+  "description": "Record browser feedback with voice, annotated screenshots and evidence bundles. Local-first, free QA recorder by CtrlRock.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabCapture",
+    "offscreen",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Auditor by CtrlRock",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "toggle-draw": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+1"
+      },
+      "description": "Draw tool: start, or save the marker"
+    },
+    "tool-arrow": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+2"
+      },
+      "description": "Arrow tool: start, or save the marker"
+    },
+    "tool-circle": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+3"
+      },
+      "description": "Circle tool: start, or save the marker"
+    },
+    "tool-highlight": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+4"
+      },
+      "description": "Highlight tool: start, or save the marker"
+    },
+    "mark": {
+      "description": "Place a numbered marker now"
+    },
+    "pause": {
+      "description": "Pause or resume recording"
+    },
+    "stop": {
+      "description": "Stop recording"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' blob: data: http://127.0.0.1:*; img-src 'self' data: blob:; media-src 'self' blob:"
+  },
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
+}

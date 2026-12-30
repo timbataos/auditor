@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sessions – Auditor</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+main{max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,36px)}
+.table-wrap:has(tbody:empty){display:none}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.8rem .65rem;border-bottom:1px solid var(--line);vertical-align:top}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
+.thumbs figure{margin:0}.thumbs img{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
+figcaption{font-size:.85rem;color:var(--muted)}
+.seg{display:grid;grid-template-columns:5.5rem 1fr auto;gap:.5rem;align-items:start;padding:.25rem 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.seg{grid-template-columns:1fr}.thumbs{grid-template-columns:1fr}.row label{min-width:0;flex-wrap:wrap}}
+.seg.dropped textarea{text-decoration:line-through;opacity:.6}
+.dropped img{opacity:.35}
+video,audio{max-width:100%}
+dialog{max-width:min(96vw,1400px);border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+dialog canvas{max-width:100%;max-height:75vh;cursor:crosshair;display:block;touch-action:none}
+pre{white-space:pre-wrap;background:var(--card);padding:.6rem;border-radius:6px;border:1px solid var(--line)}
+.sticky{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:.6rem 0}
+</style>
+</head>
+<body>
+<main>
+<header class="page-header">
+  <div class="brand"><img src="icons/icon48.png" alt=""><div><h1>Auditor</h1><span class="byline">by CtrlRock · Sessions</span></div></div><div class="row"><a class="btn" href="help.html" target="_blank" rel="noopener">Help</a>
+  <button id="back" type="button" class="hidden">All sessions</button></div>
+</header>
+
+<details id="tx-settings" class="card">
+  <summary>Automatic transcription</summary>
+  <p class="muted">Off by default. When on, <strong>only the microphone audio</strong> of a session is sent to a service you control. The bundled service deletes its audio spool after decoding. No audio is sent to CtrlRock.</p>
+  <p>For local speech-to-text, extract the full Auditor download and run the transcription launcher. <a href="help.html#transcription" target="_blank">Setup guide</a></p>
+  <button id="tx-local" type="button">Use local service</button>
+  <form id="tx-form" autocomplete="off">
+    <p><label>Service address <input id="tx-endpoint" type="url" inputmode="url" placeholder="http://127.0.0.1:18830" size="34"></label></p>
+    <p><label>Token <input id="tx-token" type="password" autocomplete="off" spellcheck="false" size="34" placeholder="paste the token from the pairing step"></label></p>
+    <p><label>Default language <select id="tx-default-lang"></select></label></p>
+    <p><label><input type="checkbox" id="tx-enabled"> <span>Allow sending microphone audio to this service</span></label></p>
+    <p><label><input type="checkbox" id="tx-auto"> <span>Transcribe automatically when a recording stops</span></label></p>
+    <p id="tx-consent-row" class="hidden"><label><input type="checkbox" id="tx-consent"> <span>I agree that the microphone audio of my sessions is sent to <strong id="tx-consent-origin"></strong>, a private service I control.</span></label></p>
+    <div class="row">
+      <button id="tx-test" type="button">Test connection</button>
+      <button id="tx-save" type="submit" class="primary">Save</button>
+      <button id="tx-forget" type="button">Remove token</button>
+    </div>
+    <p id="tx-settings-status" role="status" aria-live="polite"></p>
+  </form>
+</details>
+
+<section id="list-view">
+  <p class="muted">Recordings stay in this browser profile until you delete them. <span id="usage"></span></p>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Session</th><th scope="col">Length</th><th scope="col">Markers</th><th scope="col">State</th><th scope="col">Actions</th></tr></thead>
+  <tbody id="sessions"></tbody></table></div>
+  <div id="none" class="card hidden"><h2>No recordings yet</h2><p class="muted">Open a web page, click the Auditor button and choose “Record this tab”.</p></div>
+</section>
+
+<section id="session-view" class="hidden">
+  <p id="s-meta" class="muted"></p>
+  <div id="s-errors"></div>
+  <section class="card" aria-labelledby="checks-title">
+    <h2 id="checks-title">Checks before export</h2>
+    <ul id="checks" aria-live="polite"></ul>
+  </section>
+
+  <div class="row">
+    <label>Project <input type="text" id="p-name" maxlength="120" autocomplete="off"></label>
+    <label>Version tested <input type="text" id="p-build" maxlength="120" autocomplete="off"></label>
+  </div>
+
+  <h2>Recording</h2>
+  <div class="row">
+    <video id="s-video" controls preload="metadata" aria-label="Tab recording" width="560"></video>
+  </div>
+  <p><audio id="s-audio" controls preload="metadata" aria-label="Microphone recording"></audio></p>
+
+  <h2>Transcript</h2>
+  <div class="card" id="tx-card">
+    <p id="tx-summary" class="muted"></p>
+    <div class="row">
+      <label>Language <select id="tx-lang"></select></label>
+      <button id="tx-run" type="button" class="primary" disabled>Transcribe</button>
+      <button id="tx-cancel" type="button" class="hidden">Cancel</button>
+    </div>
+    <p><progress id="tx-progress" max="100" value="0" class="hidden" aria-label="Transcription progress"></progress></p>
+    <p id="tx-state" role="status" aria-live="polite"></p>
+    <div id="tx-decision" class="hidden card">
+      <p><strong id="tx-decision-title"></strong></p>
+      <p id="tx-decision-info" class="muted"></p>
+      <div class="row">
+        <button id="tx-apply" type="button">Replace mine with the new one</button>
+        <button id="tx-keep" type="button">Keep mine</button>
+      </div>
+    </div>
+    <p><button id="tx-restore" type="button" class="hidden">Restore the previous transcript</button></p>
+    <details>
+      <summary>Other ways to get a transcript</summary>
+      <ol>
+        <li><strong>Local transcription:</strong> <button id="dl-audio" type="button">Save microphone audio</button>, then run the companion on that file
+          (needs Python and faster-whisper; see README):
+          <pre id="cmd"></pre>
+          and import the <code>.srt</code> or <code>.json</code> file it writes.</li>
+        <li><strong>Import</strong> an existing <code>.srt</code>, desktop <code>transcript.json</code>, or companion JSON:
+          <input id="tr-file" type="file" accept=".srt,.json,.txt" aria-label="Transcript file"></li>
+        <li><strong>Type it yourself:</strong> one line per remark, like <code>0:42 The save button does nothing</code>, or paste SRT.
+          <textarea id="tr-manual" rows="4" aria-label="Manual transcript"></textarea>
+          <button id="tr-manual-save" type="button">Use this text</button></li>
+      </ol>
+    </details>
+    <p id="tr-status" role="status" class="muted"></p>
+  </div>
+  <details class="card">
+    <summary>Project words (fix names that are heard wrong)</summary>
+    <p class="muted">One per line, like <code>odo =&gt; Odoo</code>. Applying changes the text below; the original transcript is kept.</p>
+    <textarea id="words" rows="4" aria-label="Project words"></textarea>
+    <div class="row"><button id="words-apply" type="button">Apply to this transcript</button><span id="words-status" role="status" class="muted"></span></div>
+  </details>
+  <div id="segments"></div>
+
+  <h2>Markers</h2>
+  <div id="markers"></div>
+
+  <h2>Key frames</h2>
+  <p class="muted">Untick frames you do not want in the export. They may show the Auditor toolbar.</p>
+  <div id="keyframes" class="thumbs"></div>
+
+  <h2>Leave out</h2>
+  <div class="card">
+    <label><input type="checkbox" id="hide-clicks"> <span>Leave out click positions and button names</span></label>
+    <label><input type="checkbox" id="hide-urls"> <span>Leave out page addresses</span></label>
+    <label><input type="checkbox" id="drop-errors"> <span>Leave out page errors</span></label>
+    <fieldset id="labels-box" class="hidden"><legend>Button names recorded from clicks (untick to leave out)</legend><div id="labels"></div></fieldset>
+    <p>Time ranges to leave out (speech, markers, clicks and frames inside them):</p>
+    <div id="ranges"></div>
+    <div class="row">
+      <label style="margin:0">From <input type="text" id="r-from" size="8" placeholder="0:10" style="width:6rem"></label>
+      <label style="margin:0">to <input type="text" id="r-to" size="8" placeholder="0:25" style="width:6rem"></label>
+      <button id="r-add" type="button">Add range</button>
+    </div>
+  </div>
+
+  <div class="sticky">
+    <label><input type="checkbox" id="incl-raw"> <span>Also include raw video and microphone audio. <strong class="err">These are not redacted.</strong></span></label>
+    <div class="row">
+      <button id="export" class="primary" type="button">Export review bundle (.zip)</button>
+      <span id="export-status" role="status" class="muted"></span>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="redact" aria-labelledby="redact-title">
+  <h2 id="redact-title">Black out areas</h2>
+  <p class="muted">Drag over anything private. The export gets new images with solid black boxes; the hidden pixels are not kept in it.</p>
+  <canvas id="redact-canvas"></canvas>
+  <div class="row" style="margin-top:.5rem">
+    <button id="redact-undo" type="button">Undo</button>
+    <button id="redact-clear" type="button">Remove all boxes</button>
+    <button id="redact-done" class="primary" type="button">Done</button>
+  </div>
+</dialog>
+<script type="module" src="review.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Optional user service. Copy to ~/.config/systemd/user/ after editing WorkingDirectory.
+# Resource limits keep it from disturbing other work on this machine.
+[Unit]
+Description=Auditor private transcription service (loopback or Tailscale)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/PATH/TO/auditor-v1/transcribe-service
+ExecStart=%h/PATH/TO/auditor-v1/transcribe-service/.venv/bin/python -m auditor_transcribe serve
+Restart=on-failure
+RestartSec=10
+Nice=10
+CPUQuota=300%
+MemoryMax=3G
+TasksMax=128
+Environment=OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=%h/PATH/TO/auditor-v1/transcribe-service/spool %h/PATH/TO/auditor-v1/transcribe-service/logs
+ProtectHome=read-only
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=default.target

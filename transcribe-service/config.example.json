@@ -1,0 +1,9 @@
+{
+  "host": "127.0.0.1",
+  "port": 18830,
+  "cpu_threads": 3,
+  "device": "cpu",
+  "allowed_origins": [],
+  "log_file": "logs/service.log",
+  "allow_loopback": true
+}

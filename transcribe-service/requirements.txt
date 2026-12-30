@@ -1,0 +1,3 @@
+# Project-local venv only. av is pinned below 17: faster-whisper 1.2.1 breaks with PyAV 19.
+faster-whisper==1.2.1
+av>=14,<17

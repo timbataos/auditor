@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditor</title>
+<link rel="stylesheet" href="ui.css">
+<style>body{width:360px;padding:1rem}#start{width:100%}.popup-footer{border-top:1px solid var(--line);padding-top:.75rem;justify-content:flex-start;gap:.45rem}.big{font-size:1.3rem;font-variant-numeric:tabular-nums}.row{margin:.35rem 0}.tight{margin:.2rem 0;padding-left:1.1rem;font-size:.9em}button[data-tool][aria-pressed="true"],#pause.on{background:#b91c3c;border-color:#b91c3c;color:#fff}</style>
+</head>
+<body>
+<header class="brand"><img src="icons/icon48.png" alt=""><div><h1>Auditor</h1><span class="byline">by CtrlRock</span></div></header>
+
+<section id="idle">
+  <p class="muted">Capture issues as you test: record this tab, narrate and add visual markers. <span id="privacy-note">Nothing leaves this computer.</span></p>
+  <label><input type="checkbox" id="opt-mic"> <span>Record my microphone <span id="mic-state" class="muted"></span></span></label>
+  <p id="mic-help" class="hidden"><button id="allow-mic" type="button">Allow microphone…</button></p>
+  <label><input type="checkbox" id="opt-query"> <span>Keep page address details (query and #fragment)</span></label>
+  <label><input type="checkbox" id="opt-errors"> <span>Note page errors (script and loading errors only)</span></label>
+  <div class="row"><button id="start" class="primary" type="button">Record this tab</button></div>
+</section>
+
+<section id="active" class="hidden" aria-live="polite">
+  <p><span id="state-label" class="err">● Recording</span> <span id="time" class="big">0:00:00</span></p>
+  <p class="muted" id="active-info"></p>
+  <p class="warn" id="health-warn" role="status"></p>
+  <div id="overlay-warn" class="warn hidden">
+    <p id="overlay-why"></p>
+    <div class="row"><button id="restore" type="button">Show toolbar</button>
+    <button id="allow-site" type="button" class="hidden">Always allow on this site…</button></div>
+  </div>
+  <div class="row" role="group" aria-label="Drawing tools. Click a tool, draw and talk, then click it again to save a marker.">
+    <button id="tool-pen" data-tool="pen" aria-pressed="false" type="button">Draw</button>
+    <button id="tool-arrow" data-tool="arrow" aria-pressed="false" type="button">Arrow</button>
+    <button id="tool-circle" data-tool="circle" aria-pressed="false" type="button">Circle</button>
+    <button id="tool-highlight" data-tool="highlight" aria-pressed="false" type="button">Highlight</button>
+  </div>
+  <p class="muted tight">Click a tool, draw and talk, then click it again to save the marker.</p>
+  <div class="row">
+    <button id="mark" type="button">Mark</button>
+    <button id="pause" type="button">Pause</button>
+    <button id="stop" class="primary" type="button">Stop</button>
+  </div>
+</section>
+
+<p id="msg" role="alert" class="err"></p>
+<details id="shortcut-box" class="hidden card"><summary>Keyboard shortcuts</summary>
+  <p class="muted tight" id="shortcut-note"></p>
+  <ul id="shortcut-list" class="tight"></ul>
+</details>
+<p id="interrupted" class="warn hidden">A recording was interrupted. Open sessions to recover it.</p>
+<div class="row popup-footer">
+  <button id="sessions" type="button">Sessions</button>
+  <button id="shortcuts" type="button">Shortcuts</button>
+  <a href="help.html" target="_blank" rel="noopener">Help</a>
+</div>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

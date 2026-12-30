@@ -1,0 +1,15 @@
+.venv/
+.venv-broken/
+.dl/
+__pycache__/
+*.pyc
+.pytest_cache/
+development.jsonl
+build/
+dist/
+*.spec.bak
+test-artifacts/
+
+.venv
+transcribe-service/.venv
+transcribe-service/models
