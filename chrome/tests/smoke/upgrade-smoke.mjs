@@ -1,5 +1,5 @@
 // Upgrade and rollback in the same folder: record with the packaged 1.2.0,
-// replace the files with 1.5.0, then go back. Recordings must open and export
+// replace the files with the current build, then go back. Recordings must open and export
 // in both directions. Same limits as toolbar-smoke.mjs.
 //
 //   PLAYWRIGHT_DIR=... node tests/smoke/upgrade-smoke.mjs   (after npm run build)
@@ -94,13 +94,16 @@ const bg = (page, sel) => page.locator(sel).evaluate((el) => getComputedStyle(el
 const markersOf = async (h, sid) => (await h.events(sid)).filter((e) => e.type === "marker");
 
 const { execFileSync } = await import("node:child_process");
-const zip12 = join(CHROME_DIR, "dist", "auditor-chrome-1.2.0.zip");
-if (!existsSync(zip12)) { console.log("FAIL the 1.2.0 package is needed in dist/"); process.exit(1); }
+const zip12 = process.env.AUDITOR_UPGRADE_FROM || join(CHROME_DIR, "dist", "auditor-chrome-1.2.0.zip");
+if (!existsSync(zip12)) { console.log("FAIL set AUDITOR_UPGRADE_FROM to the previous installable ZIP (or provide 1.2.0 in dist/)"); process.exit(1); }
 const unpacked = join(work, "pkg12");
 mkdirSync(unpacked);
 execFileSync(process.env.AUDITOR_PY || "python3", ["-I", "-m", "zipfile", "-e", zip12, unpacked]);
 const OLD = join(unpacked, "auditor-chrome");
 const NEW = join(CHROME_DIR, "dist", "auditor-chrome");
+const OLD_VERSION = JSON.parse(readFileSync(join(OLD,"manifest.json"),"utf8")).version;
+const NEW_VERSION = JSON.parse(readFileSync(join(NEW,"manifest.json"),"utf8")).version;
+if (OLD_VERSION === NEW_VERSION) throw new Error("upgrade test needs different versions");
 
 async function run(from, fn) {
   const ext = makeExt("installed", true, from);
@@ -137,23 +140,23 @@ const version = (h) => h.ctrl.evaluate(() => chrome.runtime.getManifest().versio
 
 try {
   const old = await run(OLD, async (h) => {
-    check("1.2.0 package loads", (await version(h)) === "1.2.0", await version(h));
+    check(`${OLD_VERSION} package loads`, (await version(h)) === OLD_VERSION, await version(h));
     const r = await record(h);
-    check("recorded a marker with 1.2.0", r.ok);
+    check(`recorded a marker with ${OLD_VERSION}`, r.ok);
     return r.sid;
   });
   const neu = await run(NEW, async (h, ext) => {
-    check("upgraded to 1.5.0 in the same folder", (await version(h)) === "1.5.0", await version(h));
+    check(`upgraded to ${NEW_VERSION} in the same folder`, (await version(h)) === NEW_VERSION, await version(h));
     const names = await exportSession(h, ext, old);
-    check("1.2.0 recording opens and exports in 1.5.0", /m001_clean\.png/.test(names) && /findings\.md/.test(names));
+    check(`${OLD_VERSION} recording opens and exports in ${NEW_VERSION}`, /m001_clean\.png/.test(names) && /findings\.md/.test(names));
     const r = await record(h);
-    check("recorded a marker with 1.5.0", r.ok);
-    check("1.5.0 recording has before/after pictures", /m001_before\.jpg[\s\S]*m001_after\.jpg|m001_after\.jpg[\s\S]*m001_before\.jpg/.test(await exportSession(h, ext, r.sid)));
+    check(`recorded a marker with ${NEW_VERSION}`, r.ok);
+    check(`${NEW_VERSION} recording has before/after pictures`, /m001_before\.jpg[\s\S]*m001_after\.jpg|m001_after\.jpg[\s\S]*m001_before\.jpg/.test(await exportSession(h, ext, r.sid)));
     return r.sid;
   });
   await run(OLD, async (h, ext) => {
-    check("rolled back to 1.2.0", (await version(h)) === "1.2.0");
-    for (const [label, sid] of [["1.2.0", old], ["1.5.0", neu]]) {
+    check(`rolled back to ${OLD_VERSION}`, (await version(h)) === OLD_VERSION);
+    for (const [label, sid] of [[OLD_VERSION, old], [NEW_VERSION, neu]]) {
       check(`after rollback the ${label} recording still exports`, /m001_clean\.png/.test(await exportSession(h, ext, sid)));
     }
   });
