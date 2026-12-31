@@ -259,8 +259,15 @@ def test_restart_cleans_spool(tmp_path):
 def test_token_file_permissions(tmp_path):
     p = str(tmp_path / "s" / "token")
     tok = make_token(p)
-    assert oct(os.stat(p).st_mode & 0o777) == "0o600" and read_token(p) == tok
-    os.chmod(p, 0o644)
+    assert read_token(p) == tok
+    if os.name == "nt":
+        from pathlib import Path
+        raw = Path(p).read_bytes()
+        assert raw.startswith(b"ADP1") and tok.encode() not in raw
+        Path(p).write_text(tok)
+    else:
+        assert oct(os.stat(p).st_mode & 0o777) == "0o600"
+        os.chmod(p, 0o644)
     with pytest.raises(ConfigError):
         read_token(p)
 

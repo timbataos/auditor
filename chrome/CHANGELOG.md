@@ -1,3 +1,9 @@
+# 1.7.0 — release candidate
+
+- Optional transcription companion with consent-based portable Python setup.
+- Separate companion download and clean Chrome Web Store package.
+- Private company builds never alter the public Store manifest.
+
 # 1.6.0 — Community beta
 
 - Free MIT-licensed source and standalone installation package.

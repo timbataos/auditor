@@ -4,7 +4,7 @@
 
 ### Install the browser extension
 
-1. Download `auditor-chrome-1.6.0.zip` from Releases and extract the complete ZIP.
+1. Download `auditor-chrome-1.7.0.zip` from Releases and extract the complete ZIP.
 2. Open `chrome://extensions`, enable Developer mode, then choose Load unpacked and select `auditor-chrome/`.
 3. Pin Auditor, open the tab you want to test, and click Record this tab. Choose whether to use the microphone. Review your evidence and export a ZIP when done.
 

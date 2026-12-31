@@ -8,7 +8,7 @@ Do not mark production-ready until this passes on actual target computers. Use a
 3. Restart Chrome mid-recording; recover the session. Repeat on low-storage and long-recording cases.
 4. Upgrade in the original extension folder, verify existing sessions, then roll back.
 5. Check site permissions when navigating domains. Test the microphone deny path.
-6. Install Python 3.12 64-bit, run local launcher in a fresh user-data directory, decline download once, then accept. Inspect that only dependencies/model download; pair with token and test connection.
+6. Run the local launcher in a fresh user-data directory without system Python, decline download once, then accept. Inspect that only dependencies/model download; pair with token and test connection.
 7. Record short English, Lithuanian and Spanish samples with known transcripts and inspect timestamp accuracy and content.
 8. Stop and restart launcher; token remains valid. Rotate while stopped and verify old token no longer works after restart.
 9. Windows: verify token file is DPAPI encrypted, cannot be read by a different Windows account, and the launcher never needs administrator permissions.

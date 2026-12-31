@@ -58,7 +58,7 @@ export async function initSettings() {
     const enabled = $("tx-enabled").checked;
     if ($("tx-endpoint").value.trim() && !p.ok) return status(p.error, true);
     if (p.ok && !cspAllows(chrome.runtime.getManifest().content_security_policy.extension_pages, p.origin)) {
-      return status(`This build may not connect to ${p.origin}. Add it to connect-src in manifest.json, or rebuild with AUDITOR_TX_CONNECT, then reload the extension.`, true);
+      return status(`This build cannot connect to ${p.origin}. The public edition supports transcription on your own computer only. For a private company service, use a separately configured internal build.`, true);
     }
     const cur = await load();
     let consent = cur.consent;
