@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Auditor by CtrlRock",
   "short_name": "Auditor",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Record browser feedback with voice, annotated screenshots and evidence bundles. Local-first, free QA recorder by CtrlRock.",
   "minimum_chrome_version": "116",
   "permissions": [

@@ -1,6 +1,6 @@
 {
   "name": "auditor-chrome",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "type": "module",
   "description": "Auditor QA recorder as a Chrome extension (Manifest V3). No runtime dependencies.",

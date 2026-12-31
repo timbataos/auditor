@@ -97,7 +97,8 @@ export async function buildZip(entries, date = new Date()) {
     parts.push(new Uint8Array(local.buffer), nameBytes, payload);
     const cen = new DataView(new ArrayBuffer(46));
     cen.setUint32(0, 0x02014b50, true);
-    cen.setUint16(4, 20, true);
+    cen.setUint16(4, entry.mode ? (3 << 8) | 20 : 20, true);
+    if (entry.mode) cen.setUint32(38, ((0o100000 | entry.mode) << 16) >>> 0, true);
     cen.setUint16(6, 20, true);
     cen.setUint16(8, 0x0800, true);
     cen.setUint16(10, method, true);

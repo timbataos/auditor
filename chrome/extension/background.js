@@ -43,7 +43,7 @@ async function txTest(msg) {
   const p = parseEndpoint(msg.endpoint || "");
   if (!p.ok) throw new TxError("bad_endpoint", p.error, false);
   if (!cspAllows(chrome.runtime.getManifest().content_security_policy.extension_pages, p.origin)) {
-    throw new TxError("csp", `This extension build may only connect to the addresses in its manifest. Add ${p.origin} to connect-src in manifest.json (or rebuild with AUDITOR_TX_CONNECT) and reload the extension.`, false);
+    throw new TxError("csp", `This build cannot connect to ${p.origin}. Use the local companion or a separately configured internal edition.`, false);
   }
   const client = new TranscribeClient({ endpoint: msg.endpoint, token: msg.token || "", clientId: msg.clientId || "" });
   const h = await client.health();

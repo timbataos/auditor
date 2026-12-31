@@ -1,6 +1,6 @@
 # Auditor by CtrlRock for Chrome
 
-Free QA recorder · 1.6.0 community beta. See USER_GUIDE.md, PRIVACY.md and TROUBLESHOOTING.md.
+Free QA recorder · 1.7.0 community beta. See USER_GUIDE.md, PRIVACY.md and TROUBLESHOOTING.md.
 
 Record one browser tab for QA feedback: the page at up to 10 frames per
 second, your voice, numbered markers, drawings and the page element you
@@ -14,7 +14,7 @@ timeline format (`auditor.timeline/1`).
 
 ## Install (Load unpacked)
 
-1. Unzip `auditor-chrome-1.6.0.zip`. You get `auditor-chrome/`,
+1. Unzip `auditor-chrome-1.7.0.zip`. You get `auditor-chrome/`,
    `companion/`, `transcribe-service/`, `TRANSCRIPTION.md`, `CHANGELOG.md` and this file.
 2. Open `chrome://extensions` in Chrome (version 116 or later).
 3. Turn on **Developer mode** (top right).
