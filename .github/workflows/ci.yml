@@ -45,3 +45,7 @@ jobs:
         if: runner.os != 'Windows'
         working-directory: transcribe-service
         run: bash start-auditor-transcription.sh --bootstrap-check --yes
+      - name: Fresh full companion install, local service and model inference
+        working-directory: transcribe-service
+        run: python tests/check_fresh_install.py
+        timeout-minutes: 15
